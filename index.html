@@ -2427,6 +2427,7 @@
       if (lista.length === 0) {
         select.innerHTML = '<option value="">Sin personal registrado en este grupo</option>';
         select.disabled = true;
+        reevaluarBloqueo();
         mostrarEstado('No hay elementos registrados en esta sección todavía.', 'warning');
         return;
       }
@@ -2449,6 +2450,7 @@
         }
       }
       saveSession();
+      reevaluarBloqueo();
     }
 
     /* ---------- PIN ---------- */
@@ -2665,6 +2667,7 @@
           if (watchId !== null) navigator.geolocation.clearWatch(watchId);
           clearTimeout(sampleTimer);
           clearTimeout(hardTimer);
+          clearTimeout(esperaExtra);
           if (bestSample) resolve(bestSample);
           else reject(new Error('No se obtuvo lectura GPS'));
         };
@@ -2679,6 +2682,7 @@
           if (watchId !== null) navigator.geolocation.clearWatch(watchId);
           clearTimeout(sampleTimer);
           clearTimeout(hardTimer);
+          clearTimeout(esperaExtra);
           reject(err);
         };
 
@@ -2777,6 +2781,20 @@
       const data = readRateLimit();
       data[getRateKey(nombre)] = { attempts: [], lockedUntil: Number(hastaMs) };
       writeRateLimit(data);
+    }
+
+    // El bloqueo es por persona y turno. Al cambiar de nombre o de turno (por ejemplo en un celular
+    // compartido) se quita el bloqueo mostrado de la persona anterior y se evalúa el actual.
+    function reevaluarBloqueo() {
+      if (lockoutTimer) {
+        clearInterval(lockoutTimer);
+        lockoutTimer = null;
+        bloquearBotones(false);
+        ocultarEstado();
+      }
+      const nombreActual = document.getElementById('selectNombre').value;
+      const rl = checkRateLimit(nombreActual);
+      if (rl.locked) iniciarLockoutCountdown(rl.endTime);
     }
 
     // Tras un corte de red, pregunta al servidor si el registro sí quedó guardado.
@@ -3077,6 +3095,7 @@
       if (selectNombre) {
         selectNombre.addEventListener('change', () => {
           saveSession();
+          reevaluarBloqueo();
         });
       }
 
