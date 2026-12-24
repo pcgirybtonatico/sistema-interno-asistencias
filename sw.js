@@ -1,4 +1,4 @@
-const CACHE_NAME = 'pcgiryb-asistencias-v2.0';
+const CACHE_NAME = 'pcgiryb-asistencias-v4.1';
 const APP_SHELL = [
   './',
   './index.html',
